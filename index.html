@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ninja Kata: Perguruan Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Quicksand:wght@400;700&family=Bangers&family=Orbitron:wght@700&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #020617;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-game { font-family: 'Luckiest Guy', cursive; }
+        .font-title { font-family: 'Orbitron', sans-serif; }
+
+        #game-container {
+            width: 95vw;
+            height: 90vh;
+            max-width: 1200px;
+            max-height: 700px;
+            background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.6)), url('https://imgur.com/HzXtIOM.jpg');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border: 4px solid rgba(59, 130, 246, 0.3);
+            border-radius: 2.5rem;
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+        }
+
+        .overlay-content {
+            position: absolute;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: row;
+            background: rgba(2, 6, 23, 0.4);
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-section {
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .menu-section {
+            width: 45%;
+            background: rgba(30, 58, 138, 0.1);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+            gap: 1.25rem;
+        }
+
+        .btn-mission {
+            background: rgba(59, 130, 246, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 1.25rem;
+            width: 100%;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-mission:hover {
+            background: rgba(59, 130, 246, 0.25);
+            transform: translateX(10px);
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .shuriken {
+            position: absolute;
+            animation: spin 0.1s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.8));
+            pointer-events: none;
+            z-index: 200;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .enemy-ninja {
+            position: absolute;
+            right: -250px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        @keyframes walkIn {
+            0% { right: -250px; }
+            100% { right: 110%; }
+        }
+
+        .hit-target { 
+            animation: explode 0.5s ease-out forwards !important; 
+            pointer-events: none;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.8); filter: brightness(2) drop-shadow(0 0 20px #3b82f6); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .ninja-shadow {
+            width: 80px;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: blur(5px);
+        }
+
+        .ninja-blue {
+            filter: hue-rotate(200deg) brightness(0.8) saturate(1.5);
+        }
+
+        .hero-side-pose {
+            transform: scaleX(-1.2) scaleY(1.2) rotate(-2deg);
+            transition: all 0.3s ease;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+        }
+
+        .word-box {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(59, 130, 246, 0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            margin-left: -10px;
+            color: white;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            white-space: nowrap;
+            z-index: 5;
+            transition: all 0.2s;
+        }
+
+        .enemy-ninja:hover .word-box {
+            border-color: #3b82f6;
+            background: rgba(30, 58, 138, 0.9);
+            transform: scale(1.05);
+        }
+
+        .wrong-shake {
+            animation: shake 0.4s ease-in-out !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        .heart-pop {
+            animation: heartPop 0.4s ease-out;
+        }
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.5); color: #ef4444; }
+            100% { transform: scale(1); }
+        }
+
+        .modal-active {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            display: flex !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <audio id="bg-music" loop>
+            <source src="https://github.com/jeckyemerson34-JQ/lagu-perang-ninja-/raw/refs/heads/main/Japanese%20Battle%20Music%20-%20Dark%20Ninjas.mp3" type="audio/mpeg">
+        </audio>
+        
+        <!-- UI Gameplay -->
+        <div id="gameplay-ui" class="absolute inset-0 flex flex-col p-8 pointer-events-none opacity-0 transition-opacity duration-500 z-50">
+            <div class="flex justify-between items-start pointer-events-auto">
+                <div class="flex gap-4 items-center">
+                    <button onclick="goHome()" class="w-12 h-12 bg-blue-900/40 backdrop-blur-md border border-blue-500/30 rounded-xl flex items-center justify-center hover:bg-red-600 transition-all">
+                        <span class="text-xl">🏠</span>
+                    </button>
+                    <div class="bg-blue-900/20 border border-blue-500/20 p-3 rounded-2xl min-w-[120px]">
+                        <span class="text-blue-400 text-[9px] font-bold uppercase tracking-widest block mb-0.5">Skor</span>
+                        <span id="score" class="text-white text-2xl font-title">0</span>
+                    </div>
+                    <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-2xl min-w-[120px] flex flex-col items-center">
+                        <span class="text-red-400 text-[9px] font-bold uppercase tracking-widest block mb-0.5">Nyawa</span>
+                        <div id="lives-container" class="flex gap-1 text-lg">
+                            <span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-1/4 flex flex-col items-center">
+                    <div class="flex gap-2 mb-2">
+                        <div class="bg-blue-600/20 border border-blue-500/50 px-3 py-1 rounded-lg">
+                            <span id="level-display" class="font-title text-blue-400 text-[9px] tracking-[0.2em] uppercase">PERGURUAN</span>
+                        </div>
+                        <div id="diff-badge" class="bg-blue-900/30 border border-blue-500/30 px-3 py-1 rounded-lg">
+                            <span class="font-title text-white text-[9px] tracking-[0.2em] uppercase text-nowrap">SEDANG</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-fill" class="h-full bg-blue-500 transition-all duration-300 shadow-[0_0_10px_#3b82f6]" style="width: 0%"></div>
+                    </div>
+                    <p class="text-blue-300/50 text-[9px] mt-1 font-bold uppercase tracking-widest">Progress: <span id="soal-count">1</span>/10</p>
+                </div>
+
+                <div class="flex gap-4">
+                    <button id="music-toggle" onclick="toggleMusic()" class="w-12 h-12 bg-blue-900/40 backdrop-blur-md border border-blue-500/30 rounded-xl flex items-center justify-center hover:bg-blue-600 transition-all">
+                        <span id="music-icon" class="text-xl">🎵</span>
+                    </button>
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 px-4 py-2 rounded-2xl flex items-center">
+                        <p id="type-badge" class="text-yellow-400 font-bold text-[10px] tracking-widest uppercase text-center">MODE</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full flex flex-col items-center mt-4 pointer-events-none">
+                <span id="task-instruction" class="text-blue-400 text-[10px] font-bold tracking-[0.3em] uppercase mb-1">Cari Sinonim:</span>
+                <h2 id="target-word" class="text-6xl font-game text-white drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] uppercase tracking-tighter">GIAT</h2>
+                <div class="w-24 h-1 bg-blue-500 rounded-full mt-1 shadow-[0_0_15px_#3b82f6]"></div>
+            </div>
+        </div>
+
+        <div id="battlefield" class="absolute inset-0 z-30 pointer-events-none">
+            <div id="hattori-container" class="absolute left-20 top-[84%] transform -translate-y-1/2 opacity-0 transition-opacity duration-500">
+                <div class="relative flex flex-col items-center hero-side-pose">
+                    <div class="ninja-shadow"></div>
+                    <div class="text-[170px] drop-shadow-2xl relative z-10 ninja-blue">🥷</div>
+                    <div id="hattori-hand" class="absolute -right-3 top-[42%] text-6xl z-20 transition-transform">✊</div>
+                    <div id="shuriken-spawn" class="absolute top-1/2 right-0 w-1 h-1"></div>
+                </div>
+            </div>
+
+            <div id="enemy-container" class="absolute inset-0 pointer-events-auto overflow-hidden"></div>
+        </div>
+
+        <!-- MENU BERANDA -->
+        <div id="overlay" class="transition-all duration-700">
+            <!-- Tombol Pengembang -->
+            <button onclick="toggleDevInfo(true)" class="absolute top-8 right-8 z-[120] w-12 h-12 bg-blue-900/40 hover:bg-blue-600 rounded-full flex items-center justify-center border border-blue-500/30 transition-all active:scale-90">
+                <span class="text-white text-xl">👤</span>
+            </button>
+
+            <!-- Tombol Bantuan/Cara Bermain -->
+            <button onclick="toggleGuide(true)" class="absolute top-8 right-24 z-[120] w-12 h-12 bg-blue-900/40 hover:bg-blue-600 rounded-full flex items-center justify-center border border-blue-500/30 transition-all active:scale-90">
+                <span class="text-white text-xl">❓</span>
+            </button>
+
+            <div class="overlay-content">
+                <div class="hero-section">
+                    <div class="relative mb-8">
+                        <div class="absolute inset-0 bg-blue-500/30 blur-[100px] rounded-full scale-150 animate-pulse"></div>
+                        <div class="text-[230px] drop-shadow-[0_20px_50px_rgba(59,130,246,0.6)] relative ninja-blue hero-side-pose">🥷</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="inline-block bg-blue-600 px-4 py-1 rounded-full text-[10px] text-white font-bold tracking-[0.3em] uppercase mb-4 shadow-[0_0_15px_rgba(37,99,235,0.5)]">Ujian Gerbang Kata</div>
+                        <h1 class="text-7xl font-game text-white tracking-tighter leading-none mb-2 text-glow">NINJA KATA</h1>
+                        <p class="text-blue-400 font-bold text-sm tracking-[0.4em] uppercase">The Legend Of Word Gate</p>
+                    </div>
+                </div>
+
+                <div id="mission-menu" class="menu-section">
+                    <h3 class="text-blue-300/60 text-xs font-bold tracking-[0.2em] uppercase mb-2">Pilih Perguruan</h3>
+                    <div onclick="prepareMission(0)" class="btn-mission border-blue-500/40 bg-blue-950/20">
+                        <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-title text-lg mr-4">S</div>
+                        <div>
+                            <p class="text-white font-bold text-base leading-none">Perguruan Sinonim</p>
+                            <p class="text-blue-300/40 text-[9px] uppercase mt-1 tracking-widest font-bold">Kuasai Persamaan Kata</p>
+                        </div>
+                    </div>
+                    <div onclick="prepareMission(1)" class="btn-mission border-indigo-500/40 bg-indigo-950/20">
+                        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-title text-lg mr-4">A</div>
+                        <div>
+                            <p class="text-white font-bold text-base leading-none">Perguruan Antonim</p>
+                            <p class="text-blue-300/40 text-[9px] uppercase mt-1 tracking-widest font-bold">Kuasai Lawan Kata</p>
+                        </div>
+                    </div>
+                    <div onclick="prepareMission(2)" class="btn-mission border-purple-500/40 bg-purple-950/20">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white font-title text-lg mr-4">X</div>
+                        <div>
+                            <p class="text-white font-bold text-base leading-none">Duel Dua Perguruan</p>
+                            <p class="text-purple-300/40 text-[9px] uppercase mt-1 tracking-widest font-bold">Gabungan Sinonim & Antonim</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="difficulty-menu" class="menu-section hidden">
+                    <button onclick="backToMissions()" class="text-blue-400/60 text-[10px] font-bold uppercase tracking-widest hover:text-white transition-all mb-4">← Kembali</button>
+                    <h3 class="text-blue-300/60 text-xs font-bold tracking-[0.2em] uppercase mb-2">Kecepatan Musuh</h3>
+                    <div onclick="startMissionWithDiff('mudah')" class="btn-mission border-green-500/30">
+                        <div class="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center text-white text-lg mr-4">🍃</div>
+                        <div><p class="text-white font-bold text-base">Tingkat Murid</p></div>
+                    </div>
+                    <div onclick="startMissionWithDiff('sedang')" class="btn-mission border-yellow-500/30">
+                        <div class="w-10 h-10 bg-yellow-600 rounded-xl flex items-center justify-center text-white text-lg mr-4">⚔️</div>
+                        <div><p class="text-white font-bold text-base">Tingkat Pendekar</p></div>
+                    </div>
+                    <div onclick="startMissionWithDiff('sulit')" class="btn-mission border-red-500/30">
+                        <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center text-white text-lg mr-4">🔥</div>
+                        <div><p class="text-white font-bold text-base">Tingkat Master</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL PANDUAN CARA BERMAIN -->
+        <div id="guide-modal" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-500 hidden z-[250] p-4">
+            <div class="bg-slate-900/95 backdrop-blur-3xl p-8 rounded-[2.5rem] border border-blue-500/40 shadow-2xl max-w-2xl w-full">
+                <div class="flex items-center gap-4 mb-6 border-b border-white/10 pb-4">
+                    <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-lg">📜</div>
+                    <h2 class="text-white font-game text-3xl">PANDUAN NINJA</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                    <div class="bg-blue-900/20 p-5 rounded-2xl border border-blue-500/10">
+                        <h4 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Cara Menyerang</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">Lihat kata kunci di atas, lalu **klik/tap ninja musuh** yang membawa kata jawaban yang benar (Sinonim atau Antonim) untuk melempar Shuriken.</p>
+                    </div>
+                    <div class="bg-blue-900/20 p-5 rounded-2xl border border-blue-500/10">
+                        <h4 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Sistem Nyawa</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">Anda memiliki **5 Nyawa**. Salah memilih jawaban akan mengurangi nyawa. Jika nyawa habis, misi gagal total!</p>
+                    </div>
+                    <div class="bg-blue-900/20 p-5 rounded-2xl border border-blue-500/10">
+                        <h4 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Tingkat Kesulitan</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">Semakin tinggi tingkat kesulitan, ninja musuh akan **berjalan lebih cepat** melintasi layar. Fokus adalah kunci!</p>
+                    </div>
+                    <div class="bg-blue-900/20 p-5 rounded-2xl border border-blue-500/10">
+                        <h4 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Skor & Bonus</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">Tingkat Master memberikan **multiplier skor** paling besar. Selesaikan 10 soal untuk memenangkan gelar Master Kata.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <button onclick="toggleGuide(false)" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm px-12 py-3 rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl">SAYA MENGERTI</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL INFO DEVELOPER -->
+        <div id="dev-modal" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-500 hidden z-[200]">
+            <div class="bg-blue-950/95 backdrop-blur-3xl p-10 rounded-[3rem] border border-blue-500/20 shadow-2xl text-center max-w-sm">
+                <div class="flex justify-center mb-6">
+                    <img src="https://imgur.com/0weRTuZ.jpg" alt="Jecky Emerson" class="w-[120px] h-[120px] object-cover rounded-full border-4 border-blue-500 shadow-2xl shadow-blue-500/50">
+                </div>
+                <h5 class="text-white font-game text-3xl mb-4">Jecky Emerson</h5>
+                <p class="text-blue-400 font-bold text-[10px] uppercase tracking-widest italic">Duta Teknologi Kemendikdasmen</p>
+                <button onclick="toggleDevInfo(false)" class="mt-8 bg-blue-600 text-white font-bold text-sm px-10 py-3 rounded-full hover:bg-white hover:text-black transition-all">TUTUP</button>
+            </div>
+        </div>
+
+        <div id="feedback" class="absolute inset-0 pointer-events-none z-[150] flex items-center justify-center opacity-0 transition-opacity">
+            <div id="feedback-icon" class="text-[12rem] drop-shadow-2xl">✅</div>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            { name: "PG. SINONIM", type: "SINONIM", levels: [
+                { target: "GIAT", options: ["Rajin", "Malas", "Santai", "Lambat", "Pasif"], answer: "Rajin" },
+                { target: "BAHAGIA", options: ["Senang", "Duka", "Sedih", "Kecewa", "Murka"], answer: "Senang" },
+                { target: "PINTAR", options: ["Cerdas", "Bodoh", "Lalai", "Ceroboh", "Lambat"], answer: "Cerdas" },
+                { target: "BESAR", options: ["Agung", "Kecil", "Sempit", "Tipis", "Pendek"], answer: "Agung" },
+                { target: "HARUM", options: ["Wangi", "Busuk", "Amis", "Apek", "Anyir"], answer: "Wangi" },
+                { target: "CEPAT", options: ["Pesat", "Lambat", "Pelan", "Lama", "Henti"], answer: "Pesat" },
+                { target: "ZAT", options: ["Benda", "Ruang", "Kosong", "Hampa", "Jiwa"], answer: "Benda" },
+                { target: "TELITI", options: ["Cermat", "Lalai", "Ceroboh", "Abai", "Kasar"], answer: "Cermat" },
+                { target: "JUJUR", options: ["Lurus", "Dusta", "Curang", "Licik", "Palsu"], answer: "Lurus" },
+                { target: "INDRA", options: ["Sensori", "Pikiran", "Raga", "Jiwa", "Mental"], answer: "Sensori" }
+            ]},
+            { name: "PG. ANTONIM", type: "ANTONIM", levels: [
+                { target: "PEMBERANI", options: ["Penakut", "Gagah", "Kuat", "Tangguh", "Nekat"], answer: "Penakut" },
+                { target: "LUAS", options: ["Sempit", "Lebar", "Besar", "Agung", "Luang"], answer: "Sempit" },
+                { target: "GELAP", options: ["Terang", "Malam", "Hitam", "Kelam", "Suram"], answer: "Terang" },
+                { target: "ASLI", options: ["Palsu", "Murni", "Lama", "Kuno", "Tetap"], answer: "Palsu" },
+                { target: "TINGGI", options: ["Rendah", "Lebar", "Panjang", "Besar", "Luas"], answer: "Rendah" },
+                { target: "TAJAM", options: ["Tumpul", "Runcing", "Kuat", "Keras", "Padat"], answer: "Tumpul" },
+                { target: "MUDAH", options: ["Sukar", "Gampang", "Singkat", "Cepat", "Lancar"], answer: "Sukar" },
+                { target: "HIDUP", options: ["Mati", "Ada", "Lahir", "Tumbuh", "Gerak"], answer: "Mati" },
+                { target: "HEMAT", options: ["Boros", "Irit", "Kikir", "Pelit", "Cermat"], answer: "Boros" },
+                { target: "BERSIH", options: ["Kotor", "Suci", "Bening", "Jernih", "Murni"], answer: "Kotor" }
+            ]},
+            { name: "DUEL PERGURUAN", type: "MIXED", levels: [
+                { target: "SINONIM: ADIL", options: ["Bijak", "Sama", "Berat", "Pilih", "Satu"], answer: "Bijak" },
+                { target: "ANTONIM: PRO", options: ["Kontra", "Setuju", "Ikut", "Sama", "Maju"], answer: "Kontra" },
+                { target: "SINONIM: KIAT", options: ["Cara", "Tujuan", "Hasil", "Maksud", "Guna"], answer: "Cara" },
+                { target: "ANTONIM: PASIF", options: ["Aktif", "Diam", "Malas", "Lalai", "Abai"], answer: "Aktif" },
+                { target: "SINONIM: NABATI", options: ["Tumbuhan", "Hewani", "Mineral", "Zat", "Alam"], answer: "Tumbuhan" },
+                { target: "ANTONIM: MAYA", options: ["Nyata", "Mimpi", "Khayal", "Gaib", "Semu"], answer: "Nyata" },
+                { target: "SINONIM: DUTA", options: ["Utusan", "Rakyat", "Prajurit", "Guru", "Siswa"], answer: "Utusan" },
+                { target: "ANTONIM: ABADI", options: ["Fana", "Langgeng", "Kekal", "Tetap", "Lama"], answer: "Fana" },
+                { target: "SINONIM: PARADOKS", options: ["Lawan Azas", "Sama", "Selaras", "Padu", "Erat"], answer: "Lawan Azas" },
+                { target: "ANTONIM: RESAH", options: ["Tenang", "Gelisah", "Gundah", "Takut", "Cemas"], answer: "Tenang" }
+            ]}
+        ];
+
+        let currentMissionIdx = 0;
+        let currentLevelIdx = 0;
+        let score = 0;
+        let lives = 5;
+        let canShoot = true;
+        let isMuted = false;
+        let difficulty = 'sedang';
+        let levelSolved = false;
+
+        const missionMenu = document.getElementById('mission-menu');
+        const difficultyMenu = document.getElementById('difficulty-menu');
+        const enemyContainer = document.getElementById('enemy-container');
+        const hattoriHand = document.getElementById('hattori-hand');
+        const targetWord = document.getElementById('target-word');
+        const typeBadge = document.getElementById('type-badge');
+        const diffBadge = document.getElementById('diff-badge');
+        const levelDisplay = document.getElementById('level-display');
+        const scoreEl = document.getElementById('score');
+        const livesContainer = document.getElementById('lives-container');
+        const overlay = document.getElementById('overlay');
+        const progressFill = document.getElementById('progress-fill');
+        const soalCount = document.getElementById('soal-count');
+        const gameBox = document.getElementById('game-container');
+        const devModal = document.getElementById('dev-modal');
+        const guideModal = document.getElementById('guide-modal');
+        const gameplayUI = document.getElementById('gameplay-ui');
+        const hattoriContainer = document.getElementById('hattori-container');
+        const bgMusic = document.getElementById('bg-music');
+        const musicIcon = document.getElementById('music-icon');
+        const taskInstruction = document.getElementById('task-instruction');
+
+        function toggleGuide(show) {
+            if (show) {
+                guideModal.classList.remove('hidden');
+                setTimeout(() => guideModal.classList.add('modal-active'), 10);
+            } else {
+                guideModal.classList.remove('modal-active');
+                setTimeout(() => guideModal.classList.add('hidden'), 500);
+            }
+        }
+
+        function toggleDevInfo(show) {
+            if (show) {
+                devModal.classList.remove('hidden');
+                setTimeout(() => devModal.classList.add('modal-active'), 10);
+            } else {
+                devModal.classList.remove('modal-active');
+                setTimeout(() => devModal.classList.add('hidden'), 500);
+            }
+        }
+
+        function updateLivesUI() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('span');
+                heart.innerText = i < lives ? "❤️" : "🖤";
+                if (i === lives) heart.classList.add('heart-pop');
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        function toggleMusic() {
+            isMuted = !isMuted;
+            bgMusic.muted = isMuted;
+            musicIcon.innerText = isMuted ? "🔇" : "🎵";
+        }
+
+        function prepareMission(idx) {
+            currentMissionIdx = idx;
+            missionMenu.classList.add('hidden');
+            difficultyMenu.classList.remove('hidden');
+        }
+
+        function backToMissions() {
+            difficultyMenu.classList.add('hidden');
+            missionMenu.classList.remove('hidden');
+        }
+
+        function startMissionWithDiff(diff) {
+            difficulty = diff;
+            diffBadge.querySelector('span').innerText = (diff === 'mudah' ? 'MURID' : diff === 'sedang' ? 'PENDEKAR' : 'MASTER');
+            currentLevelIdx = 0;
+            score = 0;
+            lives = 5;
+            scoreEl.innerText = score;
+            updateLivesUI();
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            bgMusic.play().catch(() => {});
+            
+            setTimeout(() => { 
+                overlay.classList.add('hidden');
+                gameplayUI.classList.remove('opacity-0');
+                hattoriContainer.classList.remove('opacity-0');
+                loadLevel(); 
+            }, 700);
+        }
+
+        function goHome() {
+            gameplayUI.classList.add('opacity-0');
+            hattoriContainer.classList.add('opacity-0');
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        }
+
+        function loadLevel() {
+            if (lives <= 0) return;
+            levelSolved = false;
+            const m = missions[currentMissionIdx];
+            const l = m.levels[currentLevelIdx];
+            levelDisplay.innerText = m.name;
+            typeBadge.innerText = m.type;
+
+            if (m.type === "MIXED") {
+                if (l.target.startsWith("SINONIM:")) {
+                    taskInstruction.innerText = "Cari Sinonim:";
+                    targetWord.innerText = l.target.replace("SINONIM: ", "");
+                } else if (l.target.startsWith("ANTONIM:")) {
+                    taskInstruction.innerText = "Cari Antonim:";
+                    targetWord.innerText = l.target.replace("ANTONIM: ", "");
+                } else {
+                    taskInstruction.innerText = "Cari Kata:";
+                    targetWord.innerText = l.target;
+                }
+            } else {
+                taskInstruction.innerText = m.type === "SINONIM" ? "Cari Sinonim:" : "Cari Antonim:";
+                targetWord.innerText = l.target;
+            }
+
+            enemyContainer.innerHTML = '';
+            canShoot = true;
+            soalCount.innerText = currentLevelIdx + 1;
+            progressFill.style.width = ((currentLevelIdx) / 10 * 100) + "%";
+
+            spawnWave();
+        }
+
+        function spawnWave() {
+            if (levelSolved || lives <= 0) return;
+            
+            const l = missions[currentMissionIdx].levels[currentLevelIdx];
+            const lanes = [32, 42, 52, 62, 72]; 
+            const shuffledLanes = [...lanes].sort(() => Math.random() - 0.5);
+            const shuffledOptions = [...l.options].sort(() => Math.random() - 0.5);
+            
+            let enemiesFinished = 0;
+
+            shuffledOptions.forEach((opt, index) => {
+                const lanePos = shuffledLanes[index];
+                setTimeout(() => {
+                    if (!levelSolved && lives > 0) {
+                        spawnEnemy(opt, lanePos, () => {
+                            enemiesFinished++;
+                            if (enemiesFinished === shuffledOptions.length && !levelSolved && lives > 0) {
+                                setTimeout(spawnWave, 1000);
+                            }
+                        });
+                    }
+                }, index * 400);
+            });
+        }
+
+        function spawnEnemy(opt, verticalPos, onFinish) {
+            if (levelSolved || lives <= 0) return;
+            
+            const enemy = document.createElement('div');
+            enemy.className = "enemy-ninja group";
+            enemy.dataset.word = opt;
+            enemy.style.top = verticalPos + "%";
+            
+            let duration = 9;
+            if (difficulty === 'mudah') duration = 14;
+            else if (difficulty === 'sedang') duration = 10;
+            else if (difficulty === 'sulit') duration = 7;
+
+            enemy.style.animation = `walkIn ${duration}s linear forwards`;
+
+            enemy.innerHTML = `
+                <div class="relative flex items-center">
+                    <div class="ninja-shadow" style="width:60px; height:10px;"></div>
+                    <div class="text-6xl relative z-10 transition-transform group-hover:scale-110 drop-shadow-xl">🥷</div>
+                    <div class="word-box">${opt}</div>
+                </div>
+            `;
+            
+            enemy.onclick = (e) => throwShuriken(e, opt, enemy);
+            enemyContainer.appendChild(enemy);
+
+            enemy.addEventListener('animationend', () => {
+                if (enemy.parentNode) enemy.remove();
+                onFinish();
+            });
+        }
+
+        function throwShuriken(event, choice, element) {
+            if (!canShoot || lives <= 0 || element.classList.contains('hit-target')) return;
+            canShoot = false;
+
+            const m = missions[currentMissionIdx];
+            const l = m.levels[currentLevelIdx];
+            const isCorrect = choice === l.answer;
+
+            const spawnRect = document.getElementById('shuriken-spawn').getBoundingClientRect();
+            const targetRect = element.getBoundingClientRect();
+            const boxRect = gameBox.getBoundingClientRect();
+
+            hattoriHand.innerText = "🖐️";
+            hattoriHand.style.transform = "translateX(-15px) scale(1.2)";
+
+            const shuriken = document.createElement('div');
+            shuriken.className = "shuriken text-5xl"; 
+            shuriken.innerHTML = "💿";
+            shuriken.style.left = (spawnRect.left - boxRect.left) + 'px';
+            shuriken.style.top = (spawnRect.top - boxRect.top) + 'px';
+            gameBox.appendChild(shuriken);
+
+            setTimeout(() => {
+                shuriken.style.left = (targetRect.left - boxRect.left + 30) + 'px';
+                shuriken.style.top = (targetRect.top - boxRect.top + 30) + 'px';
+            }, 20);
+
+            setTimeout(() => {
+                shuriken.remove();
+                hattoriHand.innerText = "✊";
+                hattoriHand.style.transform = "none";
+
+                if (isCorrect) {
+                    levelSolved = true; 
+                    element.classList.add('hit-target');
+                    showFeedback(true);
+                    let multiplier = difficulty === 'mudah' ? 1 : (difficulty === 'sedang' ? 1.5 : 2.5);
+                    score += Math.round(20 * multiplier);
+                    scoreEl.innerText = score;
+                    
+                    setTimeout(() => {
+                        enemyContainer.innerHTML = '';
+                        currentLevelIdx++;
+                        if (currentLevelIdx >= m.levels.length) victory();
+                        else loadLevel();
+                    }, 600);
+                } else {
+                    lives--;
+                    updateLivesUI();
+                    showFeedback(false);
+                    
+                    element.classList.add('wrong-shake');
+                    setTimeout(() => element.classList.remove('wrong-shake'), 400);
+
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        canShoot = true; 
+                    }
+                }
+            }, 200);
+        }
+
+        function showFeedback(correct) {
+            const f = document.getElementById('feedback');
+            document.getElementById('feedback-icon').innerText = correct ? "✅" : "❌";
+            f.style.opacity = "1";
+            setTimeout(() => f.style.opacity = "0", 800);
+        }
+
+        function gameOver() {
+            canShoot = false;
+            levelSolved = true;
+            gameplayUI.classList.add('opacity-0');
+            hattoriContainer.classList.add('opacity-0');
+            enemyContainer.innerHTML = '';
+            
+            setTimeout(() => {
+                overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                overlay.innerHTML = `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center bg-red-950/95 z-[200] p-10">
+                        <div class="text-[140px] mb-8 animate-pulse">💀</div>
+                        <h1 class="text-7xl font-game text-white mb-2">MISI GAGAL</h1>
+                        <p class="text-red-400 font-title tracking-[0.5em] uppercase mb-8">ANDA KURANG BERLATIH! SKOR: ${score}</p>
+                        <button onclick="location.reload()" class="bg-red-600 text-white font-bold text-xl px-20 py-4 rounded-full shadow-2xl hover:bg-white hover:text-black transition-all">COBA LAGI</button>
+                    </div>
+                `;
+            }, 500);
+        }
+
+        function victory() {
+            canShoot = false;
+            levelSolved = true;
+            gameplayUI.classList.add('opacity-0');
+            hattoriContainer.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                overlay.innerHTML = `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center bg-blue-950/95 z-[200] p-10">
+                        <div class="text-[140px] mb-8 animate-bounce">🏆</div>
+                        <h1 class="text-7xl font-game text-white mb-2">MASTER KATA!</h1>
+                        <p class="text-blue-400 font-title tracking-[0.5em] uppercase mb-8">ANDA BERHASIL MENAKLUKKAN PERGURUAN! SKOR: ${score}</p>
+                        <button onclick="location.reload()" class="bg-blue-600 text-white font-bold text-xl px-20 py-4 rounded-full shadow-2xl hover:bg-white hover:text-black transition-all">MAIN LAGI</button>
+                    </div>
+                `;
+            }, 500);
+        }
+    </script>
+</body>
+</html>
